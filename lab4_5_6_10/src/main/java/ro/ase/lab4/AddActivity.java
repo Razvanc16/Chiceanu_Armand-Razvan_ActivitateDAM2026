@@ -19,8 +19,13 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public class AddActivity extends AppCompatActivity {
 
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private Cafea cafeaEditata = null;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,6 +46,7 @@ public class AddActivity extends AppCompatActivity {
         Intent it = getIntent();
         if (it.hasExtra(MainActivity.KEY_CAFEA)) {
             Cafea cafea = it.getParcelableExtra(MainActivity.KEY_CAFEA);
+            cafeaEditata = cafea;
             EditText etDenumire = findViewById(R.id.etDenumire);
             EditText etPret = findViewById(R.id.etPret);
             RadioGroup rgMarime = findViewById(R.id.rgMarime);
@@ -108,7 +114,23 @@ public class AddActivity extends AppCompatActivity {
 
         Cafea cafea = new Cafea(denumire, pret, tip, rbMarime.getText().toString(),
                 cbZahar.isChecked(), swPachet.isChecked(), rbRating.getRating());
+        if (cafeaEditata != null) {
 
+            cafea.setId(cafeaEditata.getId());
+            trimiteRezultat(cafea);
+        } else {
+
+            executor.execute(() -> {
+                long id = CafeaDataBase.getInstance(this).cafeaDao().insert(cafea);
+                cafea.setId(id);
+                runOnUiThread(() -> trimiteRezultat(cafea));
+            });
+        }
+
+
+    }
+    private void trimiteRezultat(Cafea cafea)
+    {
         Bundle bundle = new Bundle();
         bundle.putParcelable(MainActivity.KEY_CAFEA, cafea);
         Intent intent = new Intent();
@@ -117,4 +139,5 @@ public class AddActivity extends AppCompatActivity {
         setResult(RESULT_OK, intent);
         finish();
     }
+
 }

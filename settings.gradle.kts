@@ -25,6 +25,7 @@ dependencyResolutionManagement {
 rootProject.name = "Chiceanu_Armand-Razvan_ActivitateDAM2026"
 include(":app")
 include(":lab2_3")
-include(":lab4_5_6")
+include(":lab4_5_6_10")
 include(":lab8")
 include(":lab9")
+include(":lab10")

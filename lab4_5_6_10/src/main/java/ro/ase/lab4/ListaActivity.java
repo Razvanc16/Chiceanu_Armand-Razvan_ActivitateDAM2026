@@ -15,12 +15,16 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class ListaActivity extends AppCompatActivity {
 
     private ArrayList<Cafea> lista;
     private CafeaAdapter adapter = null;
     private int idModificat = 0;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +46,25 @@ public class ListaActivity extends AppCompatActivity {
 //        lv.setAdapter(adapter);
         adapter = new CafeaAdapter(lista, getApplicationContext(), R.layout.activity_listview);
         lv.setAdapter(adapter);
+        executor.execute(() -> {
+            List<Cafea> dinDb = CafeaDataBase.getInstance(this).cafeaDao().getAll();
+            runOnUiThread(() -> {
+                for (Cafea c : dinDb) {
+                    boolean exista = false;
+                    for (Cafea x : lista) {
+                        if (x.getId() == c.getId()) {
+                            exista = true;
+                            break;
+                        }
+                    }
+                    if (!exista) {
+                        lista.add(c);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+                trimiteListaInapoi();
+            });
+        });
 
         trimiteListaInapoi();
 

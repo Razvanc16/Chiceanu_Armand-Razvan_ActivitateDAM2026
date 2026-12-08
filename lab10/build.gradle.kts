@@ -3,13 +3,13 @@ plugins {
 }
 
 android {
-    namespace = "ro.ase.lab4"
+    namespace = "com.example.lab10"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "ro.ase.lab4"
+        applicationId = "com.example.lab10"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
@@ -37,6 +37,8 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.material)
+    implementation(libs.room.runtime)
+    annotationProcessor(libs.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
